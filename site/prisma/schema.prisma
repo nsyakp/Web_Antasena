@@ -1,0 +1,213 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+}
+
+enum InquiryStatus {
+  NEW
+  READ
+  REPLIED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now())
+}
+
+/// Singleton: selalu id = 1
+model SiteSettings {
+  id               Int      @id @default(1)
+  companyName      String
+  logoUrl          String   @default("")
+  heroHeadline     String
+  heroBgImageUrl   String
+  servicesHeading  String   @default("Our Services")
+  teamIntroHeading String
+  teamIntroBody    String
+  teamPageIntroHeading String @default("Challenges Inspire Us to Deliver Excellence")
+  teamPageIntroBody String @default("Our team is committed to delivering exceptional results with thoughtful planning, technical precision and a deep sense of responsibility for every project.")
+  teamPageHeroImageUrl String @default("")
+  address          String
+  phone            String
+  email            String
+  footerBgImageUrl String
+  copyrightText    String   @default("© Copyright 2026 PT Antasena HDD Nusantara. All Rights Reserved.")
+  privacyPolicyText String  @default("Data yang Anda kirimkan melalui formulir Contact digunakan hanya untuk keperluan komunikasi bisnis, tanggapan atas pertanyaan, dan layanan pelanggan. Kami menjaga kerahasiaan data Anda dan tidak menjual atau membagikannya kepada pihak ketiga tanpa dasar yang sah.")
+  updatedAt        DateTime @updatedAt
+}
+
+model SocialLink {
+  id           String   @id @default(cuid())
+  platform     String
+  url          String   @default("")
+  isActive     Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+/// Blok konten halaman About (overview: history/quality/future, culture: safety/quote)
+model PageSection {
+  id           String   @id @default(cuid())
+  key          String   @unique
+  title        String
+  body         String
+  imageUrl     String   @default("")
+  displayOrder Int      @default(0)
+  updatedAt    DateTime @updatedAt
+}
+
+model MarqueeItem {
+  id           String  @id @default(cuid())
+  text         String
+  displayOrder Int     @default(0)
+  isActive     Boolean @default(true)
+}
+
+model Service {
+  id               String    @id @default(cuid())
+  title            String
+  slug             String    @unique
+  shortDescription String
+  fullContent      String
+  iconName         String    @default("Cog")
+  heroImageUrl     String
+  benefits         Json      @default("[]")
+  displayOrder     Int       @default(0)
+  createdAt        DateTime  @default(now())
+  projects         Project[]
+}
+
+model Project {
+  id             String    @id @default(cuid())
+  serviceId      String
+  service        Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  title          String
+  slug           String    @unique
+  categoryLabel  String
+  location       String    @default("")
+  clientName     String    @default("")
+  clientType     String    @default("")
+  summary        String
+  description    String
+  coverImageUrl  String
+  galleryImages  Json      @default("[]")
+  isFeatured     Boolean   @default(false)
+  completionDate DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([isFeatured])
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String
+  slug     String    @unique
+  articles Article[]
+}
+
+model Article {
+  id            String   @id @default(cuid())
+  categoryId    String
+  category      Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  title         String
+  slug          String   @unique
+  excerpt       String
+  subtitle      String   @default("")
+  author        String   @default("")
+  source        String   @default("")
+  content       String
+  references    String   @default("")
+  thumbnailUrl  String
+  isHighlighted Boolean  @default(false)
+  publishedAt   DateTime @default(now())
+
+  @@index([isHighlighted])
+}
+
+model MediaItem {
+  id           String   @id @default(cuid())
+  title        String
+  caption      String   @default("")
+  imageUrl     String
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+model MediaCategory {
+  id         String      @id @default(cuid())
+  name       String      @unique
+  mediaPosts MediaPost[]
+}
+
+model MediaPost {
+  id           String        @id @default(cuid())
+  categoryId   String?
+  category     MediaCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  title        String
+  slug         String        @unique
+  excerpt      String
+  content      String
+  thumbnailUrl String
+  isHighlighted Boolean     @default(false)
+  publishedAt  DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([isHighlighted])
+  @@index([publishedAt])
+}
+
+model TeamMember {
+  id           String @id @default(cuid())
+  fullName     String
+  slug         String @unique
+  position     String
+  bio          String
+  education    String @default("")
+  professionalExperience String @default("")
+  joinedTeam   String @default("")
+  photoUrl     String
+  linkedinUrl  String @default("")
+  displayOrder Int    @default(0)
+}
+
+model CompanyMetric {
+  id           String @id @default(cuid())
+  label        String
+  valueNumber  Int
+  suffix       String @default("")
+  displayOrder Int    @default(0)
+}
+
+model Department {
+  id          String    @id @default(cuid())
+  name        String
+  targetEmail String
+  inquiries   Inquiry[]
+}
+
+model Inquiry {
+  id           String        @id @default(cuid())
+  departmentId String?
+  department   Department?   @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  senderName   String
+  senderEmail  String
+  phone        String        @default("")
+  message      String
+  status       InquiryStatus @default(NEW)
+  createdAt    DateTime      @default(now())
+
+  @@index([status])
+}

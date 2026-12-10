@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --radius: 0rem;
+  --accent: #eb8624;
+  --ink: #0e305d;
+  --paper: #f4f4f4;
+}
+
+/* Sudut 90° mutlak di seluruh primitif UI, publik maupun admin */
+* {
+  border-radius: 0px !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #f4f4f4;
+  color: #0e305d;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Ikon teknis: garis tipis seperti drafting */
+svg.lucide {
+  stroke-width: 1.25 !important;
+}
+
+/* Fotografi konten monokrom dengan warna saat interaksi */
+.img-mono {
+  filter: grayscale(100%) contrast(1.08);
+  transform: scale(1);
+  transition: filter 300ms ease, transform 300ms ease;
+  will-change: filter, transform;
+}
+
+.service-hero {
+  border-radius: 0 0 40px 40px !important;
+}
+
+.img-mono:hover,
+.img-mono:active,
+.team-photo:hover .img-mono,
+.team-photo:active .img-mono,
+.team-photo:focus .img-mono,
+.team-photo:focus-within .img-mono,
+.group:hover .img-mono,
+.group:active .img-mono,
+.group:focus-visible .img-mono,
+.group:focus-within .img-mono {
+  filter: grayscale(0%) contrast(1);
+  transform: scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .img-mono {
+    transition: none;
+    will-change: auto;
+  }
+}
+
+::selection {
+  background: #eb8624;
+  color: #fff;
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-xs uppercase tracking-[0.2em];
+  }
+  .section-title {
+    @apply text-3xl font-light text-ink md:text-4xl lg:text-5xl;
+  }
+  .prose-plain p {
+    @apply mb-5 leading-relaxed text-muted;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation-play-state: paused;
+  }
+}
